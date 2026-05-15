@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pabellón Uva — Topología Multilinear</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Mono:wght@300;400&display=swap');
+:root{--vd:#0e1808;--vm:#3B6D11;--vc:#639922;--vp:#c8e898;--cr:#f4f0e6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--vd);color:var(--cr);font-family:'Cormorant Garamond',serif;overflow-x:hidden;}
+header{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 36px;background:linear-gradient(to bottom,rgba(8,14,4,.97) 0%,transparent 100%);}
+.logo{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--vp);font-family:'DM Mono',monospace;opacity:.8;}
+nav a{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(200,232,152,.5);text-decoration:none;margin-left:24px;font-family:'DM Mono',monospace;transition:color .3s;}
+nav a:hover{color:var(--vp);}
+.hero{position:relative;height:100vh;overflow:hidden;}
+#c{display:block;width:100%;height:100%;}
+.overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--vp);opacity:.65;margin-bottom:14px;}
+.htitle{font-size:clamp(44px,6.5vw,86px);font-weight:300;line-height:.94;letter-spacing:-.02em;text-align:center;text-shadow:0 4px 48px rgba(0,0,0,.75);}
+.htitle em{font-style:italic;color:var(--vp);}
+.hsub{font-size:15px;font-weight:300;color:rgba(244,240,230,.42);margin-top:16px;letter-spacing:.05em;text-align:center;}
+.ctrls{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:10;flex-wrap:wrap;justify-content:center;}
+.cb{background:rgba(10,22,6,.82);border:1px solid rgba(100,153,34,.32);color:var(--vp);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:7px 15px;cursor:pointer;border-radius:2px;transition:all .22s;backdrop-filter:blur(10px);}
+.cb:hover,.cb.on{background:rgba(59,109,17,.68);border-color:var(--vc);color:#fff;}
+.sliders{position:absolute;right:28px;bottom:130px;z-index:10;display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+.sl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:rgba(200,232,152,.35);}
+input[type=range]{-webkit-appearance:none;width:100px;height:1.5px;background:rgba(100,153,34,.25);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--vp);cursor:pointer;}
+.scroll{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.22em;color:rgba(200,232,152,.32);text-transform:uppercase;z-index:10;animation:pulse 2.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.32}50%{opacity:.72}}
+section{padding:88px 10vw;border-top:1px solid rgba(100,153,34,.12);}
+.slabel{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--vc);margin-bottom:42px;display:flex;align-items:center;gap:14px;}
+.slabel::after{content:'';flex:1;height:1px;background:rgba(100,153,34,.16);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start;}
+.ctitle{font-size:clamp(30px,3.2vw,50px);font-weight:300;line-height:1.08;color:var(--cr);margin-bottom:22px;}
+.ctitle em{font-style:italic;color:var(--vp);}
+.cbody{font-size:16px;line-height:1.82;color:rgba(244,240,230,.56);font-weight:300;}
+.cbody+.cbody{margin-top:16px;}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(100,153,34,.12);margin-top:68px;}
+.spec{background:var(--vd);padding:30px 22px;}
+.snum{font-size:clamp(30px,3.2vw,46px);font-weight:300;color:var(--vp);line-height:1;margin-bottom:5px;font-style:italic;}
+.slb2{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(200,232,152,.38);}
+.mlist{list-style:none;}
+.mitem{display:grid;grid-template-columns:1fr 2.2fr;padding:18px 0;border-bottom:1px solid rgba(100,153,34,.1);gap:16px;align-items:baseline;}
+.mitem:last-child{border-bottom:none;}
+.mname{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--vc);}
+.mdesc{font-size:15px;color:rgba(244,240,230,.52);line-height:1.65;}
+footer{padding:40px 10vw;border-top:1px solid rgba(100,153,34,.12);display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;color:rgba(200,232,152,.2);text-transform:uppercase;}
+@media(max-width:768px){.two{grid-template-columns:1fr;}.specs{grid-template-columns:repeat(2,1fr);}header nav,.sliders{display:none;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Pabellón Uva — Topología Multilinear 2025</div>
+  <nav>
+    <a href="#concepto">Concepto</a>
+    <a href="#sistema">Sistema</a>
+    <a href="#materiales">Materiales</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <canvas id="c"></canvas>
+  <div class="overlay">
+    <p class="eyebrow">Pabellón itinerante · Viñas de Chile · 2025</p>
+    <h1 class="htitle">Topología<br><em>Multilinear</em></h1>
+    <p class="hsub">16 × 8 × 4 m &nbsp;·&nbsp; 7 arcos transversales &nbsp;·&nbsp; Planta elíptica</p>
+  </div>
+  <div class="ctrls">
+    <button class="cb on" onclick="setView(0)" id="b0">Perspectiva</button>
+    <button class="cb" onclick="setView(1)" id="b1">Planta</button>
+    <button class="cb" onclick="setView(2)" id="b2">Lateral</button>
+    <button class="cb" onclick="setView(3)" id="b3">Frontal</button>
+    <button class="cb" onclick="toggleSpin()" id="bsp">⟳ Rotar</button>
+  </div>
+  <div class="sliders">
+    <span class="sl">Membrana</span>
+    <input type="range" id="opac" min="0" max="100" value="50">
+    <span class="sl">Inclinación</span>
+    <input type="range" id="tilt" min="0" max="40" value="12">
+  </div>
+  <div class="scroll">↓ scroll</div>
+</div>
+
+<section id="concepto">
+  <p class="slabel">01 — Concepto generador</p>
+  <div class="two">
+    <div>
+      <h2 class="ctitle">7 arcos.<br><em>Una elipse</em>.<br>El perfil<br><em>de la uva</em>.</h2>
+    </div>
+    <div>
+      <p class="cbody">La maqueta revela con precisión el sistema: siete arcos transversales paralelos se distribuyen sobre una planta elíptica, variando su altura desde los extremos hacia el centro, generando en sección longitudinal exactamente el perfil convexo de una uva. No es una cúpula ni un túnel — es algo entre los dos.</p>
+      <p class="cbody">La inclinación leve de cada arco respecto a la vertical introduce el movimiento helicoidal que conecta esta propuesta con los estudios anteriores del taller. Los arcos no son perpendiculares a la base: están levemente rotados, como las nervaduras internas de la uva respecto a su eje central.</p>
+      <p class="cbody">Los hilos verticales que conectan los arcos en la cúspide no son solo estructura — son la referencia directa a los tabiques internos de la uva vistos en sección transversal, el mismo principio que organiza el interior de la fruta.</p>
+    </div>
+  </div>
+  <div class="specs">
+    <div class="spec"><div class="snum">16 m</div><div class="slb2">Longitud</div></div>
+    <div class="spec"><div class="snum">8 m</div><div class="slb2">Anchura</div></div>
+    <div class="spec"><div class="snum">4 m</div><div class="slb2">Altura central</div></div>
+    <div class="spec"><div class="snum">7</div><div class="slb2">Arcos transversales</div></div>
+  </div>
+</section>
+
+<section id="sistema">
+  <p class="slabel">02 — Sistema constructivo</p>
+  <div class="two">
+    <div>
+      <h2 class="ctitle">Arcos en<br><em>gradiente</em>.<br>Elipse<br><em>como piel</em>.</h2>
+      <p class="cbody" style="margin-top:20px;">Cada arco es independiente y se ancla a la planta elíptica en dos puntos simétricos. La variación de altura entre arcos sigue la curvatura de la elipse en planta — los arcos centrales son los más altos porque coinciden con el eje mayor, los extremos con el eje menor.</p>
+    </div>
+    <div>
+      <p class="cbody">Este sistema es el más limpio para el transporte: cada arco es idéntico en sección pero diferente en radio de curvatura. Se numeran del 1 al 7 y se montan en orden, del extremo al centro. Los hilos de cúspide se tensan al final, dando rigidez al conjunto.</p>
+      <p class="cbody" style="margin-top:16px;">La membrana se despliega longitudinalmente sobre los 7 arcos, tensándose entre ellos. El acceso queda en el extremo este de la elipse, la salida en el extremo oeste — siguiendo el recorrido natural de la visita a la viña.</p>
+    </div>
+  </div>
+</section>
+
+<section id="materiales">
+  <p class="slabel">03 — Materialidad</p>
+  <ul class="mlist">
+    <li class="mitem"><span class="mname">Arcos (×7)</span><span class="mdesc">Madera laminada pino radiata — sección 80×40 mm — radio variable según posición en elipse — 2 tramos empatables con manguito aluminio</span></li>
+    <li class="mitem"><span class="mname">Anclaje base</span><span class="mdesc">Placa acero A42 en cada pie de arco — 14 placas totales — perno de expansión o tensor al suelo según terreno</span></li>
+    <li class="mitem"><span class="mname">Hilos cúspide</span><span class="mdesc">Cable acero inox Ø 4 mm — conector de cúspide a cúspide — tensores de ballesta — rigidizan la estructura longitudinalmente</span></li>
+    <li class="mitem"><span class="mname">Membrana</span><span class="mdesc">ETFE bi-axial 200 µm — serigrafía racimo uva verde ámbar — desplegada longitudinalmente sobre los 7 arcos — LED 12V en cúspide</span></li>
+    <li class="mitem"><span class="mname">Piso</span><span class="mdesc">CLT 1.2×2.4 m — soporte regulable ±5 cm — sigue la planta elíptica — 2 pallets para transporte</span></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Pabellón Uva — Topología Multilinear 2025</span>
+  <span>7 arcos transversales · Planta elíptica · Membrana ETFE · Itinerante Chile</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x060e03, 0.013);
+scene.background = new THREE.Color(0x080f04);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.1, 300);
+camera.position.set(18, 10, 14);
+camera.lookAt(0, 2, 0);
+
+// Luces
+scene.add(new THREE.AmbientLight(0xc0e890, 0.52));
+const sun = new THREE.DirectionalLight(0xfffacc, 1.2);
+sun.position.set(12, 20, 8); sun.castShadow = true; scene.add(sun);
+const fill = new THREE.DirectionalLight(0x5588ff, 0.2);
+fill.position.set(-10, 4, -8); scene.add(fill);
+const rim = new THREE.DirectionalLight(0x33aa22, 0.28);
+rim.position.set(0, 6, -14); scene.add(rim);
+
+// Partículas
+const sg = new THREE.BufferGeometry();
+const sp = [];
+for(let i=0;i<500;i++) sp.push((Math.random()-.5)*160,(Math.random()-.5)*60,(Math.random()-.5)*160);
+sg.setAttribute('position', new THREE.Float32BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({color:0x336611, size:.08, transparent:true, opacity:.2})));
+
+const woodMat = new THREE.MeshPhongMaterial({color:0xd4b870, shininess:50, specular:0x886622});
+const wireMat = new THREE.LineBasicMaterial({color:0xddddbb, transparent:true, opacity:.7});
+
+let pav = null, rotY = 0.3, spinning = false, mouseDown = false, lastX = 0;
+
+// Planta elíptica: RL=8m (semi-eje largo), RW=4m (semi-eje corto)
+const RL = 8, RW = 4;
+
+// 7 arcos: posiciones en el eje longitudinal X
+// Según la maqueta, distribuidos de -6 a +6 con el central en 0
+const arcPositions = [-6, -4, -2, 0, 2, 4, 6];
+
+// Altura de cada arco según su posición — perfil de uva en sección longitudinal
+// Los centrales son más altos, los extremos más bajos
+function arcHeight(x) {
+  // Perfil elíptico: h = maxH * sqrt(1 - (x/RL)^2)
+  const t = Math.abs(x) / RL;
+  return 4.0 * Math.sqrt(Math.max(0, 1 - t*t*0.85)) + 0.5;
+}
+
+// Ancho del arco en su posición (cuánto abarca transversalmente)
+// Sigue la elipse: w = RW * sqrt(1 - (x/RL)^2)
+function arcWidth(x) {
+  const t = Math.abs(x) / RL;
+  return RW * Math.sqrt(Math.max(0.1, 1 - t*t*0.9));
+}
+
+function buildPav(memOp, tiltDeg) {
+  if(pav) scene.remove(pav);
+  const g = new THREE.Group();
+  const tiltRad = tiltDeg * Math.PI / 180;
+
+  // SUELO elíptico
+  const ellipseShape = new THREE.Shape();
+  for(let i=0; i<=64; i++){
+    const a = (i/64)*Math.PI*2;
+    const x = RL*1.05*Math.cos(a), z = RW*1.05*Math.sin(a);
+    i===0 ? ellipseShape.moveTo(x,z) : ellipseShape.lineTo(x,z);
+  }
+  const floorGeo = new THREE.ShapeGeometry(ellipseShape);
+  // Rotar para que quede horizontal
+  const floorMesh = new THREE.Mesh(floorGeo,
+    new THREE.MeshPhongMaterial({color:0x1a3008, transparent:true, opacity:.5, side:THREE.DoubleSide}));
+  floorMesh.rotation.x = -Math.PI/2;
+  floorMesh.position.y = 0.01;
+  floorMesh.receiveShadow = true;
+  g.add(floorMesh);
+
+  // Contorno elíptico en el suelo (línea)
+  const ellipsePts = [];
+  for(let i=0; i<=64; i++){
+    const a=(i/64)*Math.PI*2;
+    ellipsePts.push(new THREE.Vector3(RL*Math.cos(a), 0.02, RW*Math.sin(a)));
+  }
+  g.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(ellipsePts),
+    new THREE.LineBasicMaterial({color:0x639922, transparent:true, opacity:.4})
+  ));
+
+  // ARCOS
+  const arcCurves = [];
+  arcPositions.forEach((ax, idx) => {
+    const h = arcHeight(ax);
+    const w = arcWidth(ax);
+    const tilt = tiltRad * (idx/6 - 0.5); // leve tilt acumulativo
+
+    // Arco: curva desde (-w,0) hasta (w,0) pasando por (0,h)
+    // Con leve inclinación (tilt) en Z
+    const STEPS = 36;
+    const pts = [];
+    for(let s=0; s<=STEPS; s++){
+      const t = s/STEPS;
+      const angle = Math.PI * t; // 0 a PI
+      const px = ax;
+      const py = h * Math.sin(angle);
+      const pz = -w * Math.cos(angle) + Math.tan(tilt) * py * 0.4;
+      pts.push(new THREE.Vector3(px, py, pz));
+    }
+    arcCurves.push({pts, ax, h, w});
+
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const rib = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 36, 0.055, 7, false),
+      woodMat
+    );
+    rib.castShadow = true;
+    g.add(rib);
+
+    // Nodos en la base (pies del arco)
+    [-1, 1].forEach(side => {
+      const foot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.1, 8, 8),
+        new THREE.MeshPhongMaterial({color:0x3a2008, shininess:80})
+      );
+      foot.position.set(ax, 0.1, side * w);
+      g.add(foot);
+    });
+  });
+
+  // HILOS DE CÚSPIDE — conectan las cimas de los arcos
+  // Línea longitudinal en la cúspide
+  const crestPts = arcPositions.map((ax, idx) => {
+    const h = arcHeight(ax);
+    return new THREE.Vector3(ax, h, Math.tan(tiltRad*(idx/6-.5)) * h * 0.4 * 0.4);
+  });
+  g.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(crestPts),
+    new THREE.LineBasicMaterial({color:0xddddbb, transparent:true, opacity:.7})
+  ));
+
+  // Hilos verticales desde la cúspide hacia abajo (como en la maqueta)
+  arcPositions.forEach((ax, idx) => {
+    const h = arcHeight(ax);
+    const tipZ = Math.tan(tiltRad*(idx/6-.5)) * h * 0.4 * 0.4;
+    // Hilo de cúspide al suelo (en el centro del arco)
+    const hPts = [
+      new THREE.Vector3(ax, h, tipZ),
+      new THREE.Vector3(ax, 0.05, tipZ * 0.3)
+    ];
+    g.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(hPts),
+      new THREE.LineBasicMaterial({color:0xffffff, transparent:true, opacity:.45})
+    ));
+  });
+
+  // Líneas longitudinales laterales (conectan pies de arcos a izq y der)
+  [-1, 1].forEach(side => {
+    const sidePts = arcPositions.map((ax, idx) => {
+      const w = arcWidth(ax);
+      return new THREE.Vector3(ax, 0.08, side * w);
+    });
+    g.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(sidePts),
+      new THREE.LineBasicMaterial({color:0x997744, transparent:true, opacity:.5})
+    ));
+  });
+
+  // MEMBRANA — superficie tensada sobre los arcos
+  const LSEG = 36, TSEG = 24;
+  const mpos = [], midx = [];
+
+  for(let li=0; li<=LSEG; li++){
+    // Interpolar entre arcos según posición X
+    const lx = -RL + (li/LSEG)*RL*2;
+    const h = arcHeight(lx);
+    const w = arcWidth(lx);
+    const idxF = (li/LSEG) * 6;
+    const tilt = tiltRad * (idxF/6 - 0.5);
+
+    for(let ti=0; ti<=TSEG; ti++){
+      const t = ti/TSEG;
+      const angle = Math.PI * t;
+      const py = h * Math.sin(angle);
+      const pz = -w * Math.cos(angle) + Math.tan(tilt) * py * 0.4;
+      // Reducir en los extremos de la elipse
+      const ellipseFactor = Math.sqrt(Math.max(0, 1 - (lx/RL)*(lx/RL)*0.98));
+      const finalPy = py * ellipseFactor * 0.97 + 0.05;
+      mpos.push(lx, Math.max(0.05, finalPy), pz * ellipseFactor);
+    }
+  }
+  for(let li=0;li<LSEG;li++){
+    for(let ti=0;ti<TSEG;ti++){
+      const a=li*(TSEG+1)+ti, b=a+1, c=a+(TSEG+1), d=c+1;
+      midx.push(a,b,d,a,d,c);
+    }
+  }
+  const mg = new THREE.BufferGeometry();
+  mg.setAttribute('position', new THREE.Float32BufferAttribute(mpos, 3));
+  mg.setIndex(midx);
+  mg.computeVertexNormals();
+  const mem = new THREE.Mesh(mg, new THREE.MeshPhongMaterial({
+    color:0x88cc44, transparent:true, opacity:memOp,
+    side:THREE.DoubleSide, shininess:12, specular:0x224400
+  }));
+  mem.receiveShadow = true;
+  g.add(mem);
+
+  // Labels ENTRADA / SALIDA (pequeñas esferas en los extremos)
+  const entradaMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12,8,8),
+    new THREE.MeshPhongMaterial({color:0x97C459, emissive:0x336600, emissiveIntensity:.4})
+  );
+  entradaMesh.position.set(RL*0.98, 0.2, 0);
+  g.add(entradaMesh);
+
+  const salidaMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12,8,8),
+    new THREE.MeshPhongMaterial({color:0xcc8833, emissive:0x442200, emissiveIntensity:.4})
+  );
+  salidaMesh.position.set(-RL*0.98, 0.2, 0);
+  g.add(salidaMesh);
+
+  pav = g;
+  scene.add(pav);
+}
+
+buildPav(0.50, 12);
+
+// Controles mouse/touch
+canvas.addEventListener('mousedown', e=>{mouseDown=true; lastX=e.clientX;});
+window.addEventListener('mouseup', ()=>mouseDown=false);
+window.addEventListener('mousemove', e=>{
+  if(!mouseDown)return;
+  rotY += (e.clientX-lastX)*0.011; lastX=e.clientX;
+  if(pav) pav.rotation.y = rotY;
+});
+canvas.addEventListener('touchstart', e=>{lastX=e.touches[0].clientX;},{passive:true});
+canvas.addEventListener('touchmove', e=>{
+  rotY += (e.touches[0].clientX-lastX)*0.011;
+  lastX = e.touches[0].clientX;
+  if(pav) pav.rotation.y = rotY;
+},{passive:true});
+
+const views = [
+  {p:[18,10,14], l:[0,2,0]},
+  {p:[0,26,0.1], l:[0,0,0]},
+  {p:[24,5,0],   l:[0,2,0]},
+  {p:[0,5,20],   l:[0,2,0]}
+];
+window.setView = i => {
+  camera.position.set(...views[i].p);
+  camera.lookAt(...views[i].l);
+  document.querySelectorAll('.cb').forEach((b,j)=>b.classList.toggle('on',j===i));
+};
+
+window.toggleSpin = ()=>{
+  spinning = !spinning;
+  document.getElementById('bsp').classList.toggle('on', spinning);
+  if(spinning) loop();
+};
+function loop(){
+  if(!spinning)return;
+  rotY += 0.007;
+  if(pav) pav.rotation.y = rotY;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('opac').oninput = function(){
+  buildPav(this.value/100, +document.getElementById('tilt').value);
+  if(pav) pav.rotation.y = rotY;
+};
+document.getElementById('tilt').oninput = function(){
+  buildPav(+document.getElementById('opac').value/100, +this.value);
+  if(pav) pav.rotation.y = rotY;
+};
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function render(){ requestAnimationFrame(render); if(!spinning) renderer.render(scene,camera); }
+render();
+</script>
+</body>
+</html>
+.getElementById('opac').oninput=function(){
+  buildPav(this.value/100,+document.getElementById('valley').value);
+  if(pav)pav.rotation.y=rotY;
+};
+document.getElementById('valley').oninput=function(){
+  buildPav(+document.getElementById('opac').value/100,+this.value);
+  if(pav)pav.rotation.y=rotY;
+};
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+function render(){requestAnimationFrame(render);if(!spinning)renderer.render(scene,camera);}
+render();
+</script>
+</body>
+</html>
